@@ -143,3 +143,22 @@ test('aucun loading.tsx n’enveloppe les pages publiques', () => {
     expect(existsSync(join(appDir, page.path, 'loading.tsx')), `${page.path} : loading.tsx`).toBe(false);
   }
 });
+
+test.describe('hero visible avant hydratation', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('le H1 et l’appel à la démo de / sont visibles sans JavaScript', async ({ page }) => {
+    await page.goto('/');
+    // Playwright tient un élément à opacity 0 pour visible : on mesure l'opacité effective.
+    const effectiveOpacity = (selector: string) =>
+      page.locator(selector).first().evaluate((node) => {
+        let opacity = 1;
+        for (let el: Element | null = node; el; el = el.parentElement) {
+          opacity *= Number(getComputedStyle(el).opacity);
+        }
+        return opacity;
+      });
+    expect(await effectiveOpacity('h1'), 'H1 masqué tant que le JS n’a pas chargé').toBeGreaterThan(0.99);
+    expect(await effectiveOpacity('a[href^="/demo"]'), 'CTA démo masqué sans JS').toBeGreaterThan(0.99);
+  });
+});
