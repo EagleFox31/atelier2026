@@ -719,6 +719,22 @@ test.describe('Atelier Maître — garde-fous UX/UI/CX', () => {
     expect(reconcileCalls[0]).toBe('POST');
   });
 
+  test('au retour de NotchPay, un paiement refusé est annoncé tout de suite', async ({ page }) => {
+    await mockAuthenticatedApp(page, { trial: true });
+    await page.route('**/api/subscription/payments/reconcile', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ checked: 1, activated: 0, closed: 1, stillPending: 0, expired: 0, failed: 0 }),
+      }),
+    );
+
+    await page.goto('/settings?payment=return');
+
+    await expect(page.getByText('Paiement non abouti (annulé ou refusé)', { exact: false })).toBeVisible();
+    await expect(page).not.toHaveURL(/payment=return/);
+  });
+
   test('les onglets des paramètres tiennent sur une seule ligne', async ({ page }) => {
     await mockAuthenticatedApp(page, { trial: true });
     await page.goto('/settings');
