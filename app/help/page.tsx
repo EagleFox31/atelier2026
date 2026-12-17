@@ -223,7 +223,7 @@ export default function HelpPage() {
           <p className="text-sm text-slate-500 mt-0.5">Notre équipe répond sur WhatsApp en moins de 2h (jours ouvrables).</p>
         </div>
         <a
-          href="https://wa.me/237690777859?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20avec%20Atelier%20Ma%C3%AEtre"
+          href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "237670754372"}?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20avec%20Atelier%20Ma%C3%AEtre`}
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#20ba5a] transition-colors"
