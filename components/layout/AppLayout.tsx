@@ -93,16 +93,29 @@ export function AppLayout({ children }: AppLayoutProps) {
     const toastId = 'subscription-payment-return';
     toast.loading('Vérification du paiement NotchPay…', { id: toastId });
 
+    const clearReturnParam = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('payment');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    };
+
     const verifyPayment = async () => {
-      await subscriptionApi.reconcilePayments().catch(() => undefined);
+      const summary = await subscriptionApi.reconcilePayments().catch(() => undefined);
       const current = await refreshSubscription();
       if (cancelled) return;
 
       if (current?.status === 'ACTIVE') {
         toast.success('Abonnement Pro activé.', { id: toastId });
-        const url = new URL(window.location.href);
-        url.searchParams.delete('payment');
-        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+        clearReturnParam();
+        return;
+      }
+
+      // Plus rien en attente côté NotchPay et rien d'activé : paiement annulé, refusé ou expiré.
+      if (summary && summary.activated === 0 && summary.stillPending === 0 && summary.failed === 0) {
+        toast.error('Paiement non abouti (annulé ou refusé). Votre abonnement n’a pas changé ; vous pouvez relancer le paiement.', {
+          id: toastId,
+        });
+        clearReturnParam();
         return;
       }
 
