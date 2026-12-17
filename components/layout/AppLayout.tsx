@@ -299,7 +299,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
       {/* Bouton support WhatsApp flottant */}
       <a
-        href="https://wa.me/237690777859?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20avec%20Atelier%20Ma%C3%AEtre"
+        href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "237670754372"}?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20avec%20Atelier%20Ma%C3%AEtre`}
         target="_blank"
         rel="noopener noreferrer"
         title="Contacter le support sur WhatsApp"
