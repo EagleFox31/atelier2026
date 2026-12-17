@@ -2131,7 +2131,7 @@ export function LandingPage() {
               Réserver une démo <ArrowRight size={16} />
             </Link>
             <a
-              href="https://wa.me/237690777859?text=Bonjour%2C%20je%20veux%20en%20savoir%20plus%20sur%20Atelier%20Ma%C3%AEtre"
+              href={`https://wa.me/${process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "237670754372"}?text=Bonjour%2C%20je%20veux%20en%20savoir%20plus%20sur%20Atelier%20Ma%C3%AEtre`}
               target="_blank" rel="noopener noreferrer"
               style={{
                 ...btnGhost,
