@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.19.0](https://github.com/EagleFox31/atelier2026/compare/v1.18.0...v1.19.0) (2026-12-17)
+
+
+### Features
+
+* **seo:** landing rendue côté serveur, métadonnées, JSON-LD et pages d'intention ([#103](https://github.com/EagleFox31/atelier2026/issues/103)) ([50c2d6f](https://github.com/EagleFox31/atelier2026/commit/50c2d6f00b71c710db2fdc6c2f7f02b39c8441c5))
+
+
+### Bug Fixes
+
+* **privacy:** replace personal WhatsApp support contact ([#107](https://github.com/EagleFox31/atelier2026/issues/107)) ([e7d14af](https://github.com/EagleFox31/atelier2026/commit/e7d14af96cbc68d4b6c7a8ba926daa9373f41fd8))
+
 ## [1.18.0](https://github.com/EagleFox31/atelier2026/compare/v1.17.0...v1.18.0) (2026-10-30)
 
 
