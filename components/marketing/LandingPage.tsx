@@ -587,7 +587,7 @@ export function LandingPage() {
 
         <div className="landing-inner landing-grid-hero relative z-[2]">
           {/* Copie */}
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} style={{ y: copyY, opacity: copyOpacity }}>
+          <motion.div style={{ y: copyY, opacity: copyOpacity }}>
             {/* Badge */}
             <h1 style={{
               display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
@@ -662,8 +662,6 @@ export function LandingPage() {
 
           {/* Dashboard mock */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.12 }}
             style={{ y: mockY }}
           >
             <div style={{
