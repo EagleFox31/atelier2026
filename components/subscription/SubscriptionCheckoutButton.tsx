@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Check, CreditCard, Loader2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, CreditCard, Loader2, MessageCircle, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +17,7 @@ import {
   subscriptionApi,
   type SubscriptionBillingCycle,
 } from '@/lib/api';
+import { supportWhatsAppUrl } from '@/lib/support';
 import { cn } from '@/lib/utils';
 
 const BILLING_OPTIONS: Array<{
@@ -64,9 +65,12 @@ export function SubscriptionCheckoutButton({
   const [open, setOpen] = useState(false);
   const [billingCycle, setBillingCycle] = useState<SubscriptionBillingCycle>('annual');
   const [isStarting, setIsStarting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const selectedOption = BILLING_OPTIONS.find((option) => option.cycle === billingCycle) ?? BILLING_OPTIONS[0];
 
   async function startCheckout() {
     setIsStarting(true);
+    setCheckoutError(null);
     try {
       const checkout = await subscriptionApi.createCheckout(billingCycle);
       if (!isTrustedNotchPayCheckoutUrl(checkout.authorizationUrl)) {
@@ -74,7 +78,9 @@ export function SubscriptionCheckoutButton({
       }
       window.location.assign(checkout.authorizationUrl);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Impossible de démarrer le paiement'));
+      const message = getApiErrorMessage(error, 'Impossible de démarrer le paiement');
+      toast.error(message);
+      setCheckoutError(message);
       setIsStarting(false);
     }
   }
@@ -147,6 +153,27 @@ export function SubscriptionCheckoutButton({
               coûte 20 000 FCFA par mois.
             </p>
           </div>
+
+          {checkoutError && (
+            <div role="alert" className="space-y-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
+              <p className="font-medium text-destructive">{checkoutError}</p>
+              <p className="text-muted-foreground">
+                Le paiement en ligne ne répond pas pour le moment. Vous pouvez réessayer ou régler
+                votre abonnement avec notre équipe sur WhatsApp.
+              </p>
+              <a
+                href={supportWhatsAppUrl(
+                  `Bonjour, je veux activer Atelier Maître Pro (${selectedOption.label.toLowerCase()}, ${selectedOption.price}) mais le paiement en ligne ne démarre pas.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-medium text-[var(--afrique-forest)] underline underline-offset-4"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                Payer avec l’équipe sur WhatsApp
+              </a>
+            </div>
+          )}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isStarting}>
