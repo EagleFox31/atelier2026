@@ -719,6 +719,27 @@ test.describe('Atelier Maître — garde-fous UX/UI/CX', () => {
     expect(reconcileCalls[0]).toBe('POST');
   });
 
+  test('si NotchPay ne démarre pas, la fenêtre de paiement propose de payer avec l’équipe', async ({ page }) => {
+    await mockAuthenticatedApp(page, { trial: true });
+    await page.route('**/api/subscription/checkout', (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ statusCode: 503, message: 'Service de paiement indisponible' }),
+      }),
+    );
+
+    await page.goto('/settings');
+    await page.getByRole('tab', { name: /Abonnement/ }).click();
+    await page.getByRole('tabpanel').getByRole('button', { name: 'Activer le forfait Pro' }).click();
+    await page.getByRole('button', { name: 'Continuer vers NotchPay' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('alert')).toContainText('Le paiement en ligne ne répond pas');
+    const fallback = dialog.getByRole('link', { name: 'Payer avec l’équipe sur WhatsApp' });
+    await expect(fallback).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=.*annuel/);
+  });
+
   test('les onglets des paramètres tiennent sur une seule ligne', async ({ page }) => {
     await mockAuthenticatedApp(page, { trial: true });
     await page.goto('/settings');
